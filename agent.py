@@ -1,11 +1,11 @@
 import json
-import requests
 import os
 
 from openai import OpenAI
 from dotenv import load_dotenv
 
 from tools.get_weather import WEATHER_DB
+from tools.tool_list import TOOLS as tools
 
 load_dotenv()
 
@@ -15,43 +15,6 @@ client = OpenAI(
     base_url="https://api.deepseek.com"
 )
 
-# 定义天气工具
-tools = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_weather",
-            "description": "获取指定城市的实时天气信息",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "city": {
-                        "type": "string",
-                        "description": "城市名称"
-                    }
-                },
-                "required": ["city"]
-            }
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_forecast",
-            "description": "获取指定城市未来3天的天气预报",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "city": {
-                        "type": "string",
-                        "description": "城市名称"
-                    }
-                },
-                "required": ["city"]
-            }
-        }
-    }
-]
 
 
 def get_weather(city: str) -> str:
