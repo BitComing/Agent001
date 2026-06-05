@@ -14,6 +14,7 @@ client = OpenAI(
     api_key=os.getenv("DEEPSEEK_API_KEY"),
     base_url="https://api.deepseek.com"
 )
+MODEL_NAME = "deepseek-reasoner"
 
 
 def process_tool_call(tool_name: str, tool_input: dict) -> str:
@@ -33,7 +34,7 @@ def run_weather_agent(user_message: str):
 
     # 首次调用模型
     response = client.chat.completions.create(
-        model="deepseek-reasoner",
+        model=MODEL_NAME,
         messages=messages,
         tools=TOOL_USE,
         temperature=0.7
@@ -76,7 +77,7 @@ def run_weather_agent(user_message: str):
 
         # 继续调用模型
         response = client.chat.completions.create(
-            model="deepseek-reasoner",
+            model=MODEL_NAME,
             messages=messages,
             tools=TOOL_USE,
             temperature=0.7
@@ -88,14 +89,18 @@ def run_weather_agent(user_message: str):
     return final_response
 
 if __name__ == "__main__":
-    # 测试不同场景
-    test_queries = [
-        "北京今天天气怎样？"
-    ]
-
-    for query in test_queries:
+    # session loop
+    while True:
+        query = input("\n请输入天气查询（例如：'请告诉我北京的天气' 或 '上海未来三天的天气预报'），或输入 'exit' 退出: \n> ")
+        if query.lower() == "exit":
+            break
+        elif query.lower() == "model":
+            print("> 可用模型:" + ", ".join([MODEL_NAME]))
+            continue
+        else:
+            pass
+        
         try:
             run_weather_agent(query)
         except Exception as e:
             print(f"❌ 错误: {e}")
-        print("\n" + "=" * 60)
