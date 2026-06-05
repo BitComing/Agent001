@@ -5,7 +5,7 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 import tools.get_weather as gw
-from tools.tool_list import TOOL_USE
+from tools.schema import TOOL_USE
 
 load_dotenv()
 
@@ -19,9 +19,9 @@ client = OpenAI(
 def process_tool_call(tool_name: str, tool_input: dict) -> str:
     """处理工具调用"""
     if tool_name == "get_weather":
-        return gw.get_weather(tool_input["city"])
+        return gw.get_weather(tool_input["city"], "current")
     elif tool_name == "get_forecast":
-        return gw.get_forecast(tool_input["city"])
+        return gw.get_weather(tool_input["city"], "forecast")
     return json.dumps({"error": "未知工具"}, ensure_ascii=False)
 
 def run_weather_agent(user_message: str):
