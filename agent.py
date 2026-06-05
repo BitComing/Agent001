@@ -1,5 +1,6 @@
 import json
 import os
+import time
 
 from openai import OpenAI
 from dotenv import load_dotenv
@@ -17,6 +18,13 @@ client = OpenAI(
 )
 
 MODEL_NAME = "deepseek-reasoner"
+
+# 命令分发表
+COMMANDS = {
+    "model": lambda: print("> 可用模型: " + ", ".join([MODEL_NAME])),
+    "help":  lambda: print("> 输入查询，或输入 'model' 查看可用模型，输入 'exit' 退出"),
+    "time":  lambda: print("> 当前时间: " + time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()))
+}
 
 def process_tool_call(tool_name: str, tool_input: dict) -> str:
     """处理工具调用"""
@@ -60,8 +68,8 @@ def run_agent(user_message: str):
         for tool_call in assistant_message.tool_calls:
             tool_name = tool_call.function.name
             tool_input = json.loads(tool_call.function.arguments)
-
             print(f"🔧 调用: {tool_name}({tool_input})")
+
             result = process_tool_call(tool_name, tool_input)
             print(f"📊 结果: {result}")
 
@@ -85,15 +93,17 @@ def run_agent(user_message: str):
 if __name__ == "__main__":
     # session loop
     while True:
-        query = input("\n请输入查询 \n> ")
-        if query.lower() == "exit":
-            break
-        elif query.lower() == "model":
-            print("> 可用模型:" + ", ".join([MODEL_NAME]))
+        query = input("\n请输入查询 \n> ").strip()
+
+        if not query:
             continue
-        else:
-            pass
-        
+
+        cmd = query.lower()
+        if cmd == "exit":
+            break
+        if cmd in COMMANDS:
+            COMMANDS[cmd]()
+            continue
         try:
             run_agent(query)
         except Exception as e:
