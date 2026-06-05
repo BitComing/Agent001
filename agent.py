@@ -8,6 +8,8 @@ from dotenv import load_dotenv
 import tools.get_fake_weather as gw
 import tools.get_real_weather as gfw
 import tools.calculator as calc
+import tools.small_tool as st
+
 from tools.schema import TOOL_USE
 
 load_dotenv()
@@ -32,6 +34,8 @@ def process_tool_call(tool_name: str, tool_input: dict) -> str:
         return gfw.get_weather_real(tool_input["city"])
     if tool_name == "calculate":
         return calc.calculate(tool_input["expression"])
+    if tool_name == "get_time":
+        return st.getTime()
     return json.dumps({"error": "未知工具"}, ensure_ascii=False)
 
 def run_agent(user_message: str):

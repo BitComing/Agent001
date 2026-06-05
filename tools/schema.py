@@ -16,6 +16,18 @@ TOOL_USE = [
     {
         "type": "function",
         "function": {
+            "name": "get_time",
+            "description": "获取当前时间",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": []
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "get_weather_real",
             "description": "获取指定城市真实的天气数据",
             "parameters": ForecastParams.model_json_schema(),
