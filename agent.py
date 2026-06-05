@@ -5,6 +5,7 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 import tools.get_weather as gw
+import tools.get_free_weather as gfw
 from tools.schema import TOOL_USE
 
 load_dotenv()
@@ -22,10 +23,11 @@ def process_tool_call(tool_name: str, tool_input: dict) -> str:
         return gw.get_weather(tool_input["city"], "current")
     elif tool_name == "get_forecast":
         return gw.get_weather(tool_input["city"], "forecast")
+    elif tool_name == "get_weather_real":
+        return gfw.get_weather_real(tool_input["city"])
     return json.dumps({"error": "未知工具"}, ensure_ascii=False)
 
-def run_weather_agent(user_message: str):
-    """运行天气Agent主循环"""
+def run_agent(user_message: str):
     print(f"\n用户: {user_message}")
     print("-" * 60)
 
@@ -95,6 +97,6 @@ if __name__ == "__main__":
             pass
         
         try:
-            run_weather_agent(query)
+            run_agent(query)
         except Exception as e:
             print(f"❌ 错误: {e}")
