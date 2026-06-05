@@ -36,6 +36,8 @@ def process_tool_call(tool_name: str, tool_input: dict) -> str:
         return calc.calculate(tool_input["expression"])
     if tool_name == "get_time":
         return st.getTime()
+    if tool_name == "search":
+        return st.search(tool_input["query"])
     return json.dumps({"error": "未知工具"}, ensure_ascii=False)
 
 def load_system_prompt():

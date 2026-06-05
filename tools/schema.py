@@ -28,6 +28,23 @@ TOOL_USE = [
     {
         "type": "function",
         "function": {
+            "name": "search",
+            "description": "使用 DuckDuckGo 搜索网页，返回每个结果的标题、摘要和 URL",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "搜索关键词"
+                    }
+                },
+                "required": ["query"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "get_weather_real",
             "description": "获取指定城市真实的天气数据",
             "parameters": ForecastParams.model_json_schema(),
