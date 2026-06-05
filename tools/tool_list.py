@@ -8,7 +8,7 @@ class WeatherParams(BaseModel):
 
 
 # 使用Pydantic生成工具定义
-TOOLS = [
+TOOL_USE = [
     {
         "type": "function",
         "function": {

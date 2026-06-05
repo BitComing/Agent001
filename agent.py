@@ -4,8 +4,8 @@ import os
 from openai import OpenAI
 from dotenv import load_dotenv
 
-from tools.get_weather import WEATHER_DB
-from tools.tool_list import TOOLS as tools
+import tools.get_weather as gw
+from tools.tool_list import TOOL_USE
 
 load_dotenv()
 
@@ -16,25 +16,12 @@ client = OpenAI(
 )
 
 
-
-def get_weather(city: str) -> str:
-    """获取当前天气"""
-    if city in WEATHER_DB:
-        return json.dumps(WEATHER_DB[city]["current"], ensure_ascii=False)
-    return json.dumps({"error": f"未找到{city}的天气信息"}, ensure_ascii=False)
-
-def get_forecast(city: str) -> str:
-    """获取天气预报"""
-    if city in WEATHER_DB:
-        return json.dumps(WEATHER_DB[city]["forecast"], ensure_ascii=False)
-    return json.dumps({"error": f"未找到{city}的预报信息"}, ensure_ascii=False)
-
 def process_tool_call(tool_name: str, tool_input: dict) -> str:
     """处理工具调用"""
     if tool_name == "get_weather":
-        return get_weather(tool_input["city"])
+        return gw.get_weather(tool_input["city"])
     elif tool_name == "get_forecast":
-        return get_forecast(tool_input["city"])
+        return gw.get_forecast(tool_input["city"])
     return json.dumps({"error": "未知工具"}, ensure_ascii=False)
 
 def run_weather_agent(user_message: str):
@@ -48,7 +35,7 @@ def run_weather_agent(user_message: str):
     response = client.chat.completions.create(
         model="deepseek-reasoner",
         messages=messages,
-        tools=tools,
+        tools=TOOL_USE,
         temperature=0.7
     )
 
@@ -91,7 +78,7 @@ def run_weather_agent(user_message: str):
         response = client.chat.completions.create(
             model="deepseek-reasoner",
             messages=messages,
-            tools=tools,
+            tools=TOOL_USE,
             temperature=0.7
         )
 

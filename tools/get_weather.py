@@ -1,4 +1,4 @@
-
+import json
 
 WEATHER_DB = {
     "北京": {
@@ -26,3 +26,15 @@ WEATHER_DB = {
         ]
     }
 }
+
+def get_weather(city: str) -> str:
+    """获取当前天气"""
+    if city in WEATHER_DB:
+        return json.dumps(WEATHER_DB[city]["current"], ensure_ascii=False)
+    return json.dumps({"error": f"未找到{city}的天气信息"}, ensure_ascii=False)
+
+def get_forecast(city: str) -> str:
+    """获取天气预报"""
+    if city in WEATHER_DB:
+        return json.dumps(WEATHER_DB[city]["forecast"], ensure_ascii=False)
+    return json.dumps({"error": f"未找到{city}的预报信息"}, ensure_ascii=False)
