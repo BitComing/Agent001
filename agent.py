@@ -4,8 +4,8 @@ import os
 from openai import OpenAI
 from dotenv import load_dotenv
 
-import tools.get_weather as gw
-import tools.get_free_weather as gfw
+import tools.get_fake_weather as gw
+import tools.get_real_weather as gfw
 from tools.schema import TOOL_USE
 
 load_dotenv()
@@ -19,16 +19,11 @@ MODEL_NAME = "deepseek-reasoner"
 
 def process_tool_call(tool_name: str, tool_input: dict) -> str:
     """处理工具调用"""
-    if tool_name == "get_weather":
-        return gw.get_weather(tool_input["city"], "current")
-    elif tool_name == "get_forecast":
-        return gw.get_weather(tool_input["city"], "forecast")
-    elif tool_name == "get_weather_real":
+    if tool_name == "get_weather_real":
         return gfw.get_weather_real(tool_input["city"])
     return json.dumps({"error": "未知工具"}, ensure_ascii=False)
 
 def run_agent(user_message: str):
-    print(f"\n用户: {user_message}")
     print("-" * 60)
 
     messages = [{"role": "user", "content": user_message}]
@@ -87,7 +82,7 @@ def run_agent(user_message: str):
 if __name__ == "__main__":
     # session loop
     while True:
-        query = input("\n请输入天气查询（例如：'请告诉我北京的天气' 或 '上海未来三天的天气预报'），或输入 'exit' 退出: \n> ")
+        query = input("\n请输入查询 \n> ")
         if query.lower() == "exit":
             break
         elif query.lower() == "model":
