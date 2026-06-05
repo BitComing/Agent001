@@ -39,8 +39,6 @@ def process_tool_call(tool_name: str, tool_input: dict) -> str:
     return json.dumps({"error": "未知工具"}, ensure_ascii=False)
 
 def run_agent(user_message: str):
-    print("-" * 60)
-
     messages = [{"role": "user", "content": user_message}]
 
     response = client.chat.completions.create(
@@ -98,6 +96,7 @@ if __name__ == "__main__":
     # session loop
     while True:
         query = input("\n请输入查询 \n> ").strip()
+        print("-" * 60)
 
         if not query:
             continue
@@ -108,6 +107,7 @@ if __name__ == "__main__":
         if cmd in COMMANDS:
             COMMANDS[cmd]()
             continue
+        
         try:
             run_agent(query)
         except Exception as e:
