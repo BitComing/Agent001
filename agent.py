@@ -9,13 +9,12 @@ from tools.schema import TOOL_USE
 
 load_dotenv()
 
-# 初始化DeepSeek客户端
 client = OpenAI(
     api_key=os.getenv("DEEPSEEK_API_KEY"),
     base_url="https://api.deepseek.com"
 )
-MODEL_NAME = "deepseek-reasoner"
 
+MODEL_NAME = "deepseek-reasoner"
 
 def process_tool_call(tool_name: str, tool_input: dict) -> str:
     """处理工具调用"""
@@ -32,7 +31,6 @@ def run_weather_agent(user_message: str):
 
     messages = [{"role": "user", "content": user_message}]
 
-    # 首次调用模型
     response = client.chat.completions.create(
         model=MODEL_NAME,
         messages=messages,
@@ -40,11 +38,10 @@ def run_weather_agent(user_message: str):
         temperature=0.7
     )
 
-    # Agent循环
+    # Agent Loop
     while response.choices[0].finish_reason == "tool_calls":
         assistant_message = response.choices[0].message
 
-        # 保存助手消息
         messages.append({
             "role": "assistant",
             "content": assistant_message.content or "",
@@ -60,7 +57,6 @@ def run_weather_agent(user_message: str):
             ]
         })
 
-        # 执行工具调用并逐个添加工具结果
         for tool_call in assistant_message.tool_calls:
             tool_name = tool_call.function.name
             tool_input = json.loads(tool_call.function.arguments)
@@ -75,7 +71,6 @@ def run_weather_agent(user_message: str):
                 "content": result
             })
 
-        # 继续调用模型
         response = client.chat.completions.create(
             model=MODEL_NAME,
             messages=messages,
@@ -83,7 +78,6 @@ def run_weather_agent(user_message: str):
             temperature=0.7
         )
 
-    # 输出最终结果
     final_response = response.choices[0].message.content
     print(f"\n🤖 助手: {final_response}")
     return final_response
