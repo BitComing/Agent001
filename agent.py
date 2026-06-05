@@ -38,8 +38,14 @@ def process_tool_call(tool_name: str, tool_input: dict) -> str:
         return st.getTime()
     return json.dumps({"error": "未知工具"}, ensure_ascii=False)
 
+def load_system_prompt():
+    """加载系统提示词"""
+    with open("./prompts/system.prompt.md", "r", encoding="utf-8") as f:
+        return f.read()
+
 def run_agent(user_message: str):
-    messages = [{"role": "user", "content": user_message}]
+    messages = [{"role": "system", "content": load_system_prompt()}]
+    messages.append({"role": "user", "content": user_message})
 
     response = client.chat.completions.create(
         model=MODEL_NAME,
@@ -92,8 +98,7 @@ def run_agent(user_message: str):
     print(f"\n🤖 助手: {final_response}")
     return final_response
 
-if __name__ == "__main__":
-    # session loop
+def session_loop():
     while True:
         query = input("\n请输入查询 \n> ").strip()
         print("-" * 60)
@@ -112,3 +117,8 @@ if __name__ == "__main__":
             run_agent(query)
         except Exception as e:
             print(f"❌ 错误: {e}")
+
+if __name__ == "__main__":
+    print("欢迎使用 Agent001！输入 'help' 获取帮助，输入 'exit' 退出。")
+    session_loop()
+    # print(load_system_prompt())
