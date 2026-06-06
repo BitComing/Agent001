@@ -23,9 +23,9 @@ MODEL_NAME = "deepseek-reasoner"
 
 # 命令分发表
 COMMANDS = {
-    "model": lambda: print("> 可用模型: " + ", ".join([MODEL_NAME])),
-    "help":  lambda: print("> 输入查询，或输入 'model' 查看可用模型，输入 'exit' 退出"),
-    "time":  lambda: print("> 当前时间: " + time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()))
+    "/model": lambda: print("> 可用模型: " + ", ".join([MODEL_NAME])),
+    "/help":  lambda: print("> 输入查询，或输入 'model' 查看可用模型，输入 'exit' 退出"),
+    "/time":  lambda: print("> 当前时间: " + time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()))
 }
 
 def process_tool_call(tool_name: str, tool_input: dict) -> str:
