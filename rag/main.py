@@ -1,9 +1,3 @@
-"""
-RAG 文档向量化模块
-------------------
-从 docdb 加载 Markdown 文档 → 语义分块 → Embedding → 存入 ChromaDB 向量数据库
-"""
-
 import os
 import re
 import sys
@@ -254,7 +248,6 @@ class VectorStore:
             metadata={"hnsw:space": "cosine"},
         )
 
-
 def _safe_id(raw: str) -> str:
     """ChromaDB id 只允许字母数字下划线短横"""
     return re.sub(r"[^a-zA-Z0-9_\-]", "_", raw)
@@ -301,11 +294,6 @@ def search(query: str, top_k: int = 5) -> list[dict]:
     """快捷检索接口（复用模型实例，避免重复加载权重）"""
     return _get_store().search(query, top_k)
 
-
-# ============================================================
-# CLI 入口
-# ============================================================
-
 def main():
     print("=" * 55)
     print("  RAG 文档向量化")
@@ -314,7 +302,6 @@ def main():
     # 构建索引
     # store = build_index(force_rebuild=True)
 
-    # 检索
     # 简单检索测试
     print("\n" + "=" * 55)
     print("🔍 测试检索")
