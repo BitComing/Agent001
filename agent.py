@@ -45,8 +45,15 @@ def load_system_prompt():
     with open("./prompts/system.prompt.md", "r", encoding="utf-8") as f:
         return f.read()
 
+messages = [{"role": "system", "content": load_system_prompt()}]
+
+def load_AGENT_PROMPT():
+    if os.path.exists("AGENT.md"):
+        messages[0]["content"] += "\n\n" + open("AGENT.md", "r", encoding="utf-8").read()
+    else:
+        pass
+
 def run_agent(user_message: str):
-    messages = [{"role": "system", "content": load_system_prompt()}]
     messages.append({"role": "user", "content": user_message})
 
     response = client.chat.completions.create(
@@ -101,6 +108,7 @@ def run_agent(user_message: str):
     return final_response
 
 def session_loop():
+    load_AGENT_PROMPT()
     while True:
         query = input("\n请输入查询 \n> ").strip()
         print("-" * 60)
