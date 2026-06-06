@@ -109,7 +109,7 @@ def session_loop():
             continue
 
         cmd = query.lower()
-        if cmd == "exit":
+        if cmd == "/exit":
             break
         if cmd in COMMANDS:
             COMMANDS[cmd]()
