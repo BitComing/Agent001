@@ -45,70 +45,72 @@ def load_system_prompt():
     with open("./prompts/system.prompt.md", "r", encoding="utf-8") as f:
         return f.read()
 
-messages = [{"role": "system", "content": load_system_prompt()}]
+class AgentSession:
+    def __init__(self):
+        self.messages = [{"role": "system", "content": load_system_prompt()}]
+        self.load_agent_prompt()
 
-def load_AGENT_PROMPT():
-    if os.path.exists("AGENT.md"):
-        messages[0]["content"] += "\n\n" + open("AGENT.md", "r", encoding="utf-8").read()
-    else:
-        pass
+    def load_agent_prompt(self):
+        if not os.path.exists("AGENT.md"):
+            return
 
-def run_agent(user_message: str):
-    messages.append({"role": "user", "content": user_message})
+        with open("AGENT.md", "r", encoding="utf-8") as f:
+            self.messages[0]["content"] += "\n\n" + f.read()
 
-    response = client.chat.completions.create(
-        model=MODEL_NAME,
-        messages=messages,
-        tools=TOOL_USE,
-        temperature=0.7
-    )
-
-    # Agent Loop
-    while response.choices[0].finish_reason == "tool_calls":
-        assistant_message = response.choices[0].message
-
-        messages.append({
-            "role": "assistant",
-            "content": assistant_message.content or "",
-            "tool_calls": [
-                {
-                    "id": tc.id,
-                    "type": "function",
-                    "function": {
-                        "name": tc.function.name,
-                        "arguments": tc.function.arguments
-                    }
-                } for tc in assistant_message.tool_calls
-            ]
-        })
-
-        for tool_call in assistant_message.tool_calls:
-            tool_name = tool_call.function.name
-            tool_input = json.loads(tool_call.function.arguments)
-            print(f"🔧 调用: {tool_name}({tool_input})")
-
-            result = process_tool_call(tool_name, tool_input)
-            print(f"📊 结果: {result}")
-
-            messages.append({
-                "role": "tool",
-                "tool_call_id": tool_call.id,
-                "content": result
-            })
-
-        response = client.chat.completions.create(
+    def _create_response(self):
+        return client.chat.completions.create(
             model=MODEL_NAME,
-            messages=messages,
+            messages=self.messages,
             tools=TOOL_USE,
             temperature=0.7
         )
 
-    final_response = response.choices[0].message.content
-    print(f"\n🤖 助手: {final_response}")
-    return final_response
+    def run_agent(self, user_message: str):
+        self.messages.append({"role": "user", "content": user_message})
+
+        response = self._create_response()
+
+        # Agent Loop
+        while response.choices[0].finish_reason == "tool_calls":
+            assistant_message = response.choices[0].message
+
+            self.messages.append({
+                "role": "assistant",
+                "content": assistant_message.content or "",
+                "tool_calls": [
+                    {
+                        "id": tc.id,
+                        "type": "function",
+                        "function": {
+                            "name": tc.function.name,
+                            "arguments": tc.function.arguments
+                        }
+                    } for tc in assistant_message.tool_calls
+                ]
+            })
+
+            for tool_call in assistant_message.tool_calls:
+                tool_name = tool_call.function.name
+                tool_input = json.loads(tool_call.function.arguments)
+                print(f"🔧 调用: {tool_name}({tool_input})")
+
+                result = process_tool_call(tool_name, tool_input)
+                print(f"📊 结果: {result}")
+
+                self.messages.append({
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": result
+                })
+
+            response = self._create_response()
+
+        final_response = response.choices[0].message.content
+        print(f"\n🤖 助手: {final_response}")
+        return final_response
 
 def session_loop():
-    load_AGENT_PROMPT()
+    session = AgentSession()
     while True:
         query = input("\n请输入查询 \n> ").strip()
         print("-" * 60)
@@ -122,13 +124,13 @@ def session_loop():
         if cmd in COMMANDS:
             COMMANDS[cmd]()
             continue
-        
+
         try:
-            run_agent(query)
+            session.run_agent(query)
         except Exception as e:
             print(f"❌ 错误: {e}")
 
 if __name__ == "__main__":
-    print("欢迎使用 Agent001！输入 'help' 获取帮助，输入 'exit' 退出。")
+    print("欢迎使用 Agent001！")
     session_loop()
     # print(load_system_prompt())
