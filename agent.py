@@ -5,7 +5,6 @@ import time
 from openai import OpenAI
 from dotenv import load_dotenv
 
-import tools.get_fake_weather as gw
 import tools.get_real_weather as gfw
 import tools.calculator as calc
 import tools.small_tool as st
@@ -35,7 +34,7 @@ def process_tool_call(tool_name: str, tool_input: dict) -> str:
     if tool_name == "calculate":
         return calc.calculate(tool_input["expression"])
     if tool_name == "get_time":
-        return st.getTime()
+        return st.get_time()
     if tool_name == "search":
         return st.search(tool_input["query"])
     return json.dumps({"error": "未知工具"}, ensure_ascii=False)

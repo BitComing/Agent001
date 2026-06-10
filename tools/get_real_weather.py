@@ -27,7 +27,7 @@ def get_coordinates(city_name):
 
 def get_weather_forecast(latitude, longitude):
     """
-    获取实时天气和未来7天天气预报
+    获取天气预报
     """
     url = "https://api.open-meteo.com/v1/forecast"
     params = {

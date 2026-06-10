@@ -5,7 +5,7 @@ import html as _html
 import requests
 
 
-def getTime():
+def get_time():
     """获取当前时间"""
     return json.dumps({"time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())})
 
