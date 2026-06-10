@@ -300,7 +300,9 @@ def main():
     print("=" * 55)
 
     # 构建索引
-    # store = build_index(force_rebuild=True)
+    if not Path(CHROMA_PATH).exists() or not any(Path(CHROMA_PATH).iterdir()):
+        print("⏳ 首次运行，正在构建向量索引...")
+        store = build_index(force_rebuild=True)
 
     # 简单检索测试
     print("\n" + "=" * 55)
@@ -313,9 +315,9 @@ def main():
         print(f"\n❓ {q}")
         results = search(q, top_k=3)
         for j, r in enumerate(results):
-            print(f"  {j+1}. [{r['metadata']['filename']}] "
-                  f"dist={r['distance']:.4f}")
-            print(f"     {r['content'][:120]}...")
+            print(f"文档块{j+1}\nfilename: {r['metadata']['filename']}")
+            print(f"dist: {r['distance']:.4f}")
+            print(f"content: \n{r['content'][:120]}...\n")
 
 if __name__ == "__main__":
     print("hello world")
